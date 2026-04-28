@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SatinFuzz Flora — Feedback</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--rose:#f4a7b9;--blush:#fce4ec;--cream:#fff9f5;--petal:#fdf0f5;--forest:#4a7c59;--text:#3d2b2b;--muted:#9e7e7e;--white:#fff;--border:rgba(244,167,185,0.3);--shadow:rgba(180,100,120,0.14);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Jost,sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+.header{background:linear-gradient(135deg,#fff0f5,#fce8f0);border-bottom:1px solid rgba(244,167,185,0.3);padding:2rem 1.5rem;text-align:center;}
+.sn{font-family:"Cormorant Garamond",serif;font-size:1.8rem;font-weight:600;color:var(--forest);}
+.st{font-size:0.8rem;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-top:0.3rem;}
+.con{max-width:560px;margin:0 auto;padding:2rem 1.2rem 4rem;}
+.card{background:var(--white);border-radius:20px;box-shadow:0 8px 32px var(--shadow);padding:1.8rem;border:1.5px solid var(--border);}
+.ti{font-family:"Cormorant Garamond",serif;font-size:1.5rem;font-weight:600;color:var(--forest);margin-bottom:0.3rem;}
+.sub{font-size:0.83rem;color:var(--muted);margin-bottom:1.4rem;line-height:1.5;}
+.f{margin-bottom:1.1rem;}
+label{display:block;font-size:0.77rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem;}
+input[type=text],textarea{width:100%;padding:0.75rem 1rem;border:1.5px solid var(--border);border-radius:12px;font-family:Jost,sans-serif;font-size:0.95rem;color:var(--text);background:var(--petal);outline:none;transition:border-color 0.2s;}
+input:focus,textarea:focus{border-color:var(--rose);background:var(--white);}
+textarea{resize:vertical;min-height:100px;}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:0.3rem;margin-top:0.3rem;}
+.stars input{display:none;}
+.stars label{font-size:2rem;cursor:pointer;color:#ddd;transition:color 0.15s;letter-spacing:0.05rem;font-weight:normal;text-transform:none;letter-spacing:0;}
+.stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:#f4a011;}
+.trow{display:flex;align-items:center;gap:0.8rem;padding:0.8rem 1rem;background:var(--petal);border-radius:12px;border:1.5px solid var(--border);}
+.trow span{font-size:0.88rem;color:var(--text);flex:1;line-height:1.4;}
+.tgl{position:relative;width:2.4rem;height:1.3rem;}
+.tgl input{opacity:0;width:0;height:0;}
+.tgls{position:absolute;inset:0;background:#ccc;border-radius:50px;cursor:pointer;transition:0.3s;}
+.tgls::before{content:"";position:absolute;height:1rem;width:1rem;left:0.15rem;bottom:0.15rem;background:white;border-radius:50%;transition:0.3s;}
+.tgl input:checked + .tgls{background:var(--forest);}
+.tgl input:checked + .tgls::before{transform:translateX(1.1rem);}
+.err-msg{display:none;background:#fdf0ee;border:1.5px solid #e74c3c;color:#c0392b;padding:0.8rem 1rem;border-radius:12px;font-size:0.88rem;margin-bottom:1.2rem;line-height:1.5;}
+.input-err{border-color:#e74c3c !important;background:#fff5f5 !important;}
+/* FIX: separated cursor:pointer from margin-top */
+.sbtn{width:100%;padding:1rem;background:linear-gradient(135deg,var(--forest),#3d6b4a);color:#fff;border:none;border-radius:14px;font-family:Jost,sans-serif;font-size:1rem;font-weight:500;cursor:pointer;margin-top:1.2rem;box-shadow:0 4px 16px rgba(74,124,89,0.3);transition:transform 0.2s;}
+.sbtn:hover{transform:translateY(-1px);}
+.sbtn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+#ok{display:none;text-align:center;padding:3rem 1rem;}
+.floatpanel{position:fixed;top:1rem;right:1rem;z-index:8888;display:flex;flex-direction:column;gap:0.4rem;align-items:flex-end;}
+.fpbtn{background:rgba(255,255,255,0.92);border:1.5px solid var(--rose);border-radius:50px;padding:0.35rem 0.85rem;font-family:Jost,sans-serif;font-size:0.75rem;color:var(--forest);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.1);white-space:nowrap;transition:all 0.2s;}
+.fpbtn:hover{background:var(--blush);}
+.fpbtn.on{background:var(--forest);color:#fff;border-color:var(--forest);}
+body.dark{--cream:#0d1f0f;--petal:#122914;--blush:#1a3d1e;--text:#e8f5e9;--muted:#a5c8a8;--border:#2e5c33;--forest:#81c784;--rose:#f48fb1;--white:#122914;background:var(--cream);color:var(--text);}
+body.dark .card{background:#122914;border-color:#2e5c33;box-shadow:0 4px 20px rgba(0,0,0,0.5);}
+body.dark .header{background:linear-gradient(135deg,#0a1f0c,#0d2b10,#122914);border-bottom-color:#2e5c33;}
+body.dark .sn{color:#a5d6a7;}
+body.dark input[type=text],body.dark textarea{background:#1a3d1e;color:#e8f5e9;border-color:#2e5c33;}
+body.dark input:focus,body.dark textarea:focus{background:#1f4023;border-color:#81c784;}
+body.dark .trow{background:#1a3d1e;border-color:#2e5c33;}
+body.dark .floatpanel .fpbtn{background:#122914;color:#81c784;border-color:#2e5c33;}
+body.dark .floatpanel .fpbtn.on{background:#2e5c33;color:#e8f5e9;border-color:#81c784;}
+body.dark .err-msg{background:#2d1a1a;border-color:#8b3a3a;color:#ef9a9a;}
+body.dark .input-err{border-color:#ef5350 !important;background:#2c1515 !important;}
+body.senior{font-size:1.18rem;}
+body.senior .ti{font-size:1.8rem;}
+body.senior label{font-size:1rem;font-weight:600;}
+body.senior input[type=text],body.senior textarea{font-size:1.05rem;padding:1rem 1.1rem;}
+body.senior .sbtn{font-size:1.1rem;padding:1.1rem;}
+body.senior .stars label{font-size:2.4rem;}
+body.senior .fpbtn{font-size:0.88rem;padding:0.5rem 1.1rem;}
+body.senior .om{font-size:1rem;line-height:1.8;}
+body.senior .err-msg{font-size:1rem;padding:1rem;}
+.oi{font-size:4rem;margin-bottom:1rem;}
+.ot{font-family:"Cormorant Garamond",serif;font-size:2rem;color:var(--forest);}
+.os{font-size:1.5rem;color:#f4a011;margin:0.5rem 0;}
+.om{font-size:0.88rem;color:var(--muted);line-height:1.7;margin-top:0.8rem;}
+.field-note{font-size:0.75rem;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="floatpanel">
+<button class="fpbtn" id="btnDark">🌙 Dark Mode</button>
+<button class="fpbtn" id="btnSenior">👴 Senior Mode</button>
+</div>
+<div class="header"><div class="sn">🌸 SatinFuzz Flora</div><div class="st">Share Your Experience</div></div>
+<div class="con">
+<div class="card" id="fc">
+<div class="ti">💬 Leave a Review</div>
+<div style="text-align:center;padding:0.3rem 0.5rem 0.8rem;color:#999;font-size:0.8rem;font-style:italic;">🌱 More products coming soon — stay posted! 🌸</div>
+<p class="sub">We would love to hear about your experience! Your feedback helps us improve and helps other customers.</p>
+<div class="f"><label>Your Name *</label><input type="text" id="fn" placeholder="e.g. Earialyn Baclohan"/></div>
+<div class="f"><label>Order Number (optional)</label><input type="text" id="fo" placeholder="e.g. ORD-0001"/></div>
+<div class="f"><label>Your Rating *</label>
+<div class="stars">
+<input type="radio" name="stars" id="s5" value="5"/><label for="s5">★</label>
+<input type="radio" name="stars" id="s4" value="4"/><label for="s4">★</label>
+<input type="radio" name="stars" id="s3" value="3"/><label for="s3">★</label>
+<input type="radio" name="stars" id="s2" value="2"/><label for="s2">★</label>
+<input type="radio" name="stars" id="s1" value="1"/><label for="s1">★</label>
+</div></div>
+<div class="f"><label>Review Title (optional)</label><input type="text" id="ft" placeholder="e.g. Beautiful and high quality!"/></div>
+<div class="f"><label>Your Review *</label><textarea id="fr" placeholder="Tell us about your experience..."></textarea></div>
+<div class="f"><label>Attach a Photo (Optional)</label><input type="file" id="fimg" accept="image/*" style="background:transparent; border:none; padding:0; width:100%;"/><div class="field-note" style="margin-top:0.4rem;">Max size: 3MB. Images only.</div></div>
+<div class="f"><label>Display Preference</label>
+<div class="trow"><span>Post as <strong>Anonymous</strong> — your name will not be shown publicly</span>
+<label class="tgl"><input type="checkbox" id="fa"/><span class="tgls"></span></label></div></div>
+<div class="err-msg" id="fb-warn"></div>
+<button class="sbtn" id="fsb" onclick="doFb()">🌸 Submit Review</button>
+</div>
+<div id="ok" class="card">
+<div class="oi">🌸</div>
+<div class="ot">Thank You!</div>
+<div class="os" id="os">★★★★★</div>
+<div class="om">Your review has been submitted.<br/>Thank you for supporting us! 💕</div>
+<div style="margin-top:1.2rem;padding:0.8rem 1rem;background:linear-gradient(135deg,#f0fff5,#fff0f5);border-radius:12px;border:1px dashed var(--rose);font-size:0.82rem;color:var(--muted);font-style:italic;text-align:center;">🌱 More products coming soon — stay posted! 🌸</div>
+</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  try{
+    var bd=document.getElementById("btnDark");
+    var bs=document.getElementById("btnSenior");
+    if(bd){bd.style.display="inline-block";bd.addEventListener("click",function(){toggleDark();});}
+    if(bs){bs.style.display="inline-block";bs.addEventListener("click",function(){toggleSenior();});}
+  }catch(ex){}
+});
+function doFb(){
+  var fnEl = document.getElementById("fn");
+  var frEl = document.getElementById("fr");
+  var n = fnEl.value.trim();
+  var r = frEl.value.trim();
+  var se = document.querySelector("input[name=stars]:checked");
+  var t = document.getElementById("ft").value.trim();
+  var o = document.getElementById("fo").value.trim();
+  var a = document.getElementById("fa").checked;
+  
+  fnEl.classList.remove("input-err");
+  frEl.classList.remove("input-err");
+  var warnDiv = document.getElementById("fb-warn");
+  warnDiv.style.display = "none";
+  
+  var missing = [];
+  if(!n){ missing.push("Your Name"); fnEl.classList.add("input-err"); }
+  if(!se){ missing.push("Your Rating"); }
+  if(!r){ missing.push("Your Review"); frEl.classList.add("input-err"); }
+  
+  if(missing.length > 0){
+    warnDiv.innerHTML = "⚠️ Please fill up the missing required information: <strong>" + missing.join(", ") + "</strong>.";
+    warnDiv.style.display = "block";
+    return;
+  }
+  
+  var b=document.getElementById("fsb");
+  b.disabled=true; b.textContent="⏳ Submitting (this may take a moment)...";
+  
+  var fileInput = document.getElementById("fimg");
+  var file = fileInput.files[0];
+  if(file){
+    if(file.size > 3*1024*1024){
+      warnDiv.innerHTML = "⚠️ File is too large. Please choose an image under 3MB.";
+      warnDiv.style.display = "block";
+      b.disabled=false; b.textContent="🌸 Submit Review"; return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var dataUrl = e.target.result;
+      var base64Data = dataUrl.split(",")[1];
+      sendFbData(n, o, se.value, t, r, a, base64Data, file.name, file.type, b);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    sendFbData(n, o, se.value, t, r, a, null, null, null, b);
+  }
+}
+function sendFbData(n, o, s, t, r, a, imgData, imgName, imgMimeType, b) {
+  google.script.run
+    .withSuccessHandler(function(res){
+      if(res.success){
+        document.getElementById("fc").style.display="none";
+        document.getElementById("ok").style.display="block";
+        document.getElementById("os").textContent="★".repeat(Number(s))+"☆".repeat(5-Number(s));
+      }else{
+        document.getElementById("fb-warn").innerHTML = "⚠️ " + res.error;
+        document.getElementById("fb-warn").style.display = "block";
+        b.disabled=false;b.textContent="🌸 Submit Review";
+      }
+    })
+    .withFailureHandler(function(e){alert("Error: "+(e.message||e));b.disabled=false;b.textContent="🌸 Submit Review";})
+    .submitFeedback({name:n, orderNum:o, stars:s, title:t, review:r, anonymous:a, imgData:imgData, imgName:imgName, imgMimeType:imgMimeType});
+}
+function toggleDark(){
+  var b=document.body;
+  b.classList.toggle("dark");
+  var isDark=b.classList.contains("dark");
+  b.style.background=isDark?"#0d1f0f":"";
+  b.style.color=isDark?"#e8f5e9":"";
+  var btn=document.getElementById("btnDark");
+  if(btn){btn.classList.toggle("on");btn.textContent=isDark?"☀ Light Mode":"🌙 Dark Mode";}
+}
+function toggleSenior(){
+  document.body.classList.toggle("senior");
+  var on=document.body.classList.contains("senior");
+  document.getElementById("btnSenior").classList.toggle("on");
+  document.getElementById("btnSenior").textContent=on?"👴 Senior: ON":"👴 Senior Mode";
+}
+</script>
+</body>
+</html>

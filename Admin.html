@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+  <script src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'></script>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'></script>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'></script>
+ 
+  <style>
+    :root {
+      --pastel-pink:#ffdbe3; --deep-pink:#f0a3b6; --sage-green:#689c76;
+      --text-brown:#5c4a4d; --day-sun:#ffe4e1; --day-mon:#ffe8d6; --day-tue:#fff4e6;
+      --day-wed:#eaffea; --day-thu:#e0f7fa; --day-fri:#f3e5f5; --day-sat:#fce4ec;
+    }
+    body{font-family:'Poppins',sans-serif;background:var(--pastel-pink);color:var(--text-brown);margin:0;padding:0;overflow-x:hidden;}
+    #petals-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;}
+    .petal{position:absolute;top:-10%;font-size:22px;opacity:0.8;animation:fall linear infinite;user-select:none;}
+    @keyframes fall{0%{transform:translateY(-10vh) rotate(0deg);opacity:0;}10%{opacity:0.8;}90%{opacity:0.8;}100%{transform:translateY(110vh) rotate(360deg);opacity:0;}}
+
+    .lace-wrapper{background:#fff;border:3px dashed var(--deep-pink);border-radius:25px;padding:30px;box-shadow:0 15px 35px rgba(240,163,182,0.4);position:relative;z-index:10;margin-bottom:25px;}
+    .lace-wrapper::before{content:'🌸 🌿 ✨ 🎀 ✨ 🌿 🌸';position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--pastel-pink);padding:2px 20px;border-radius:20px;font-size:16px;white-space:nowrap;border:2px dashed var(--deep-pink);}
+
+    #login-screen{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:1000;background-color:var(--pastel-pink);}
+    .login-box{width:320px;text-align:center;}
+    .login-box h2{font-family:'Quicksand',sans-serif;color:var(--sage-green);margin-bottom:25px;font-size:26px;}
+    .input-container{position:relative;margin-bottom:25px;}
+    input[type="text"],input[type="password"]{padding:14px 45px 14px 15px;border:2px solid #f0e6e8;border-radius:12px;width:100%;box-sizing:border-box;font-family:'Poppins',sans-serif;outline:none;background:#fafafa;color:var(--text-brown);font-weight:500;}
+    input:focus{border-color:var(--deep-pink);background:#fff;}
+    .lock-icon{position:absolute;right:15px;top:14px;cursor:pointer;font-size:18px;opacity:0.8;}
+
+    .btn-stitched{background-color:var(--sage-green);color:white;border:2px dashed #fff;box-shadow:0 0 0 4px var(--sage-green),0 8px 15px rgba(104,156,118,0.4);border-radius:10px;margin:4px;padding:12px;cursor:pointer;font-family:'Quicksand',sans-serif;font-size:18px;font-weight:700;width:calc(100% - 8px);transition:0.2s;}
+    .btn-stitched:hover{transform:translateY(-2px);}
+    .btn-close{background:#fff;color:var(--deep-pink);border:2px solid var(--deep-pink);padding:12px;border-radius:10px;cursor:pointer;width:100%;margin-top:10px;font-weight:600;font-family:'Quicksand',sans-serif;font-size:16px;transition:0.2s;}
+    .btn-close:hover{background:var(--pastel-pink);}
+
+    #dashboard{display:none;padding:40px 20px;max-width:1200px;margin:auto;}
+    .header-title{font-family:'Quicksand',sans-serif;color:var(--sage-green);font-size:36px;text-align:center;margin:0 0 20px 0;}
+
+    #refresh-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px;font-size:13px;color:var(--text-brown);flex-wrap:wrap;}
+    #last-updated{opacity:0.65;font-size:12px;}
+    #refresh-indicator{font-size:12px;color:var(--sage-green);font-weight:600;display:none;}
+    .btn-refresh{background:#fff;border:2px solid var(--deep-pink);color:var(--deep-pink);border-radius:20px;padding:5px 16px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:0.2s;display:flex;align-items:center;gap:5px;}
+    .btn-refresh:hover{background:var(--pastel-pink);}
+    .btn-refresh.spinning span.icon{display:inline-block;animation:spin 0.8s linear infinite;}
+    @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+    .stats-row{display:flex;justify-content:space-between;gap:15px;margin-bottom:25px;flex-wrap:wrap;}
+    .stat-card{flex:1;min-width:130px;background:#fff;padding:20px;border-radius:15px;text-align:center;border:2px solid var(--pastel-pink);box-shadow:0 5px 15px rgba(240,163,182,0.2);}
+    .stat-title{font-size:14px;font-weight:600;color:var(--deep-pink);text-transform:uppercase;letter-spacing:1px;}
+    .stat-val{font-size:28px;font-family:'Quicksand',sans-serif;font-weight:700;color:var(--sage-green);margin-top:5px;}
+
+    .nav-tabs{display:flex;gap:10px;margin-bottom:20px;justify-content:center;flex-wrap:wrap;}
+    .nav-tab{background:#fafafa;border:2px solid var(--pastel-pink);color:var(--deep-pink);padding:10px 20px;border-radius:20px;cursor:pointer;font-family:'Quicksand',sans-serif;font-weight:700;font-size:16px;transition:0.3s;white-space:nowrap;}
+    .nav-tab.active{background:var(--deep-pink);color:white;border-color:var(--deep-pink);box-shadow:0 5px 15px rgba(240,163,182,0.4);}
+    .nav-tab:hover:not(.active){background:var(--pastel-pink);}
+
+    .tab-content{display:none;}
+    .tab-content.active{display:block;animation:fadeIn 0.4s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+    .fc-theme-standard td,.fc-theme-standard th{border-color:#fce8ec;}
+    .fc-button-primary{background-color:var(--deep-pink)!important;border:none!important;border-radius:12px!important;font-family:'Quicksand',sans-serif!important;font-weight:700!important;}
+    .fc-toolbar-title{font-family:'Quicksand',sans-serif;color:var(--text-brown);font-weight:700;}
+    .fc-col-header-cell{padding:8px 0!important;border:none!important;}
+    .fc-col-header-cell-cushion{color:var(--text-brown)!important;font-family:'Quicksand',sans-serif;font-weight:700;text-decoration:none!important;}
+    .fc .fc-col-header-cell:nth-child(1){background-color:var(--day-sun);}
+    .fc .fc-col-header-cell:nth-child(2){background-color:var(--day-mon);}
+    .fc .fc-col-header-cell:nth-child(3){background-color:var(--day-tue);}
+    .fc .fc-col-header-cell:nth-child(4){background-color:var(--day-wed);}
+    .fc .fc-col-header-cell:nth-child(5){background-color:var(--day-thu);}
+    .fc .fc-col-header-cell:nth-child(6){background-color:var(--day-fri);}
+    .fc .fc-col-header-cell:nth-child(7){background-color:var(--day-sat);}
+    .fc-event{border-radius:6px;padding:3px 5px;border:none;cursor:pointer;font-size:11px;font-weight:600;font-family:'Poppins',sans-serif;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+
+    .table-controls{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap;}
+    .table-controls input,.table-controls select{padding:10px;border-radius:10px;border:2px solid var(--pastel-pink);font-family:'Poppins',sans-serif;outline:none;flex:1;min-width:120px;}
+    .data-table{width:100%;border-collapse:collapse;font-size:14px;background:white;border-radius:15px;overflow:hidden;}
+    .data-table th{background:var(--deep-pink);color:white;padding:12px;text-align:left;font-family:'Quicksand',sans-serif;font-size:15px;white-space:nowrap;}
+    .data-table td{padding:10px 12px;border-bottom:1px solid #fce8ec;vertical-align:top;}
+    .data-table tr:hover{background-color:#fdf5f7;}
+    .status-badge{padding:5px 10px;border-radius:15px;font-size:12px;font-weight:600;color:white;display:inline-block;text-align:center;}
+    .contact-link{color:var(--sage-green);text-decoration:none;font-weight:600;}
+    .contact-link:hover{text-decoration:underline;}
+    .low-stock{background-color:#ffe6e6!important;color:#d32f2f;font-weight:bold;}
+
+    /* ── IMPROVED Sheet Viewer ── */
+    .sheet-sub-tabs{display:flex;gap:6px;margin-bottom:15px;flex-wrap:wrap;}
+    .sheet-sub-tab{background:#fafafa;border:1.5px solid var(--pastel-pink);color:var(--text-brown);padding:7px 14px;border-radius:15px;cursor:pointer;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;transition:0.2s;white-space:nowrap;}
+    .sheet-sub-tab.active{background:var(--sage-green);color:white;border-color:var(--sage-green);}
+    .sheet-sub-tab:hover:not(.active){background:#eef7f0;}
+    .sheet-panel{display:none;}
+    .sheet-panel.active{display:block;animation:fadeIn 0.3s ease;}
+
+    /* ── Fixed sheet table ── */
+    .sheet-table-wrap{overflow-x:auto;overflow-y:auto;max-height:500px;border-radius:14px;border:2px solid #fce8ec;box-shadow:0 4px 12px rgba(240,163,182,0.12);}
+    .sheet-table{width:100%;border-collapse:collapse;font-size:13px;background:white;table-layout:auto;}
+    .sheet-table th{background:var(--deep-pink);color:white;padding:10px 14px;text-align:left;font-family:'Quicksand',sans-serif;font-size:13px;white-space:nowrap;position:sticky;top:0;z-index:2;border-right:1px solid rgba(255,255,255,0.2);}
+    .sheet-table td{padding:8px 14px;border-bottom:1px solid #fce8ec;border-right:1px solid #fce8ec;font-size:13px;max-width:220px;word-break:break-word;vertical-align:middle;}
+    .sheet-table td.cell-sms{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sage-green);cursor:pointer;font-style:italic;}
+    .sheet-table td.cell-sms:hover{text-decoration:underline;}
+    .sheet-table tr:hover td{background-color:#fdf5f7;}
+    .sheet-table tr:nth-child(even) td{background-color:#fffbfd;}
+    .sheet-table tr.row-new td{background-color:#f0fff4!important;}
+
+    /* Clickable order rows in Customer Orders */
+    .sheet-table tr.order-row{cursor:pointer;transition:background 0.15s;}
+    .sheet-table tr.order-row:hover td{background-color:#fff0f5!important;}
+
+    /* Editable cells */
+    .editable-cell{cursor:pointer;position:relative;}
+    .editable-cell:hover{background:#fff5f7!important;outline:1.5px dashed var(--deep-pink);border-radius:4px;}
+    .editable-cell input,.editable-cell select{width:100%;padding:4px 6px;border:2px solid var(--deep-pink);border-radius:6px;font-family:'Poppins',sans-serif;font-size:13px;color:var(--text-brown);background:#fff;outline:none;box-sizing:border-box;}
+
+    /* Sheet toolbar */
+    .sheet-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+    .sheet-toolbar-title{font-family:'Quicksand',sans-serif;font-weight:700;font-size:15px;color:var(--sage-green);flex:1;}
+    .btn-sm{padding:6px 14px;border-radius:20px;border:none;cursor:pointer;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;transition:0.2s;}
+    .btn-add-row{background:var(--sage-green);color:white;}
+    .btn-add-row:hover{background:#4a7a58;}
+    .btn-save-sheet{background:var(--deep-pink);color:white;}
+    .btn-save-sheet:hover{background:#d8829f;}
+    .btn-delete-row{background:#fce4ec;color:#c0392b;border:1px solid #f5c6cb;padding:3px 8px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;font-family:'Poppins',sans-serif;transition:0.2s;}
+    .btn-delete-row:hover{background:#e74c3c;color:white;}
+    .sheet-hint{font-size:11px;color:#aaa;font-style:italic;}
+    .save-status{font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;}
+    .save-status.ok{background:#eafaf1;color:var(--sage-green);}
+    .save-status.err{background:#fdf0ee;color:#c0392b;}
+
+    /* Order modal (existing) */
+    #order-modal{visibility:hidden;opacity:0;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(253,225,231,0.8);z-index:2000;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(3px);transition:all 0.3s ease;}
+    #order-modal.show{visibility:visible;opacity:1;}
+    .modal-content{background:white;padding:35px;border-radius:25px;width:420px;max-width:90%;border:3px dashed var(--deep-pink);box-shadow:0 20px 50px rgba(240,163,182,0.5);position:relative;transform:scale(0.8) translateY(20px);transition:all 0.3s cubic-bezier(0.175,0.885,0.32,1.275);}
+    #order-modal.show .modal-content{transform:scale(1) translateY(0);}
+    .modal-content::before{content:'🎀';position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:35px;}
+    .modal-content h3{margin-top:10px;color:var(--sage-green);border-bottom:2px solid var(--pastel-pink);padding-bottom:10px;font-family:'Quicksand',sans-serif;font-size:22px;text-align:center;}
+    .info-row{margin-bottom:12px;font-size:14px;display:flex;justify-content:space-between;border-bottom:1px dashed #fce8ec;padding-bottom:5px;}
+    .info-label{font-weight:600;color:var(--deep-pink);}
+    .info-data{text-align:right;font-weight:500;}
+    select{width:100%;padding:12px;margin-top:10px;margin-bottom:20px;border-radius:12px;border:2px solid var(--pastel-pink);font-family:'Poppins',sans-serif;outline:none;color:var(--text-brown);font-weight:600;background:#fafafa;}
+
+    /* ── SMS Detail Modal ── */
+    #sms-modal{visibility:hidden;opacity:0;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(253,225,231,0.85);z-index:2100;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(4px);transition:all 0.3s ease;padding:1rem;}
+    #sms-modal.show{visibility:visible;opacity:1;}
+    .sms-modal-content{background:white;border-radius:20px;width:100%;max-width:560px;border:3px dashed var(--sage-green);box-shadow:0 20px 50px rgba(104,156,118,0.25);overflow:hidden;transform:scale(0.85) translateY(20px);transition:all 0.3s cubic-bezier(0.175,0.885,0.32,1.275);max-height:90vh;display:flex;flex-direction:column;}
+    #sms-modal.show .sms-modal-content{transform:scale(1) translateY(0);}
+    .sms-modal-header{background:linear-gradient(135deg,var(--sage-green),#4a7a58);color:white;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .sms-modal-header h3{font-family:'Quicksand',sans-serif;font-size:1.1rem;font-weight:700;margin:0;}
+    .sms-modal-close{background:rgba(255,255,255,0.2);border:none;color:white;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.2s;}
+    .sms-modal-close:hover{background:rgba(255,255,255,0.35);}
+    .sms-modal-meta{padding:1rem 1.5rem;background:#f9fafb;border-bottom:1px solid #fce8ec;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1rem;flex-shrink:0;}
+    .sms-meta-item{display:flex;flex-direction:column;gap:0.1rem;}
+    .sms-meta-label{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--deep-pink);}
+    .sms-meta-value{font-size:13px;font-weight:500;color:var(--text-brown);}
+    .sms-modal-body{padding:1.2rem 1.5rem;overflow-y:auto;flex:1;}
+    .sms-modal-body h4{font-family:'Quicksand',sans-serif;font-size:0.9rem;font-weight:700;color:var(--sage-green);margin-bottom:0.7rem;display:flex;align-items:center;gap:0.4rem;}
+    .sms-text-box{background:#f0faf2;border:2px solid rgba(104,156,118,0.3);border-radius:12px;padding:1rem 1.2rem;font-family:'Poppins',sans-serif;font-size:13px;line-height:1.7;color:var(--text-brown);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow-y:auto;}
+    .sms-modal-footer{padding:1rem 1.5rem;border-top:1px solid #fce8ec;display:flex;gap:0.8rem;flex-shrink:0;flex-wrap:wrap;}
+    .btn-copy-sms{display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.4rem;background:linear-gradient(135deg,var(--sage-green),#4a7a58);color:white;border:none;border-radius:50px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 12px rgba(104,156,118,0.3);}
+    .btn-copy-sms:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(104,156,118,0.4);}
+    .btn-copy-sms.copied{background:linear-gradient(135deg,#27ae60,#1e8449);}
+    .btn-close-sms{display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:none;border:2px solid var(--pastel-pink);color:var(--deep-pink);border-radius:50px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;}
+    .btn-close-sms:hover{background:var(--pastel-pink);}
+    /* ── Analytics Tab ── */
+    .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;}
+    @media(max-width:768px){.analytics-grid{grid-template-columns:1fr;}}
+    .chart-card{background:white;border-radius:18px;padding:22px;border:2px solid var(--pastel-pink);box-shadow:0 4px 15px rgba(240,163,182,0.12);transition:transform 0.2s;}
+    .chart-card:hover{transform:translateY(-2px);}
+    .chart-card h4{color:var(--sage-green);font-family:'Quicksand',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+    .insight-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+    @media(max-width:768px){.insight-row{grid-template-columns:repeat(2,1fr);}}
+    .insight-card{background:white;border-radius:14px;padding:16px;border:2px solid var(--pastel-pink);text-align:center;box-shadow:0 3px 10px rgba(240,163,182,0.1);}
+    .insight-label{font-size:11px;font-weight:600;color:var(--deep-pink);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;}
+    .insight-value{font-size:22px;font-family:'Quicksand',sans-serif;font-weight:700;color:var(--sage-green);}
+    .insight-sub{font-size:10px;color:#999;margin-top:2px;}
+ 
+    /* ── Finance Tab ── */
+    .finance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+    @media(max-width:600px){.finance-grid{grid-template-columns:1fr;}}
+    /* ── F10: Bulk Status Update ── */
+    .bulk-bar{display:none;align-items:center;gap:10px;padding:10px 15px;background:linear-gradient(135deg,#fff0f5,#f0faf2);border:2px solid var(--sage-green);border-radius:12px;margin-bottom:15px;flex-wrap:wrap;animation:fadeIn 0.3s;}
+    .bulk-bar.show{display:flex;}
+    .bulk-bar .bulk-count{font-family:'Quicksand',sans-serif;font-weight:700;color:var(--sage-green);font-size:14px;}
+    .bulk-bar select{padding:8px 12px;border:2px solid var(--pastel-pink);border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;}
+    .bulk-bar .bulk-apply{padding:8px 18px;background:var(--sage-green);color:white;border:none;border-radius:20px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:0.2s;}
+    .bulk-bar .bulk-apply:hover{background:#4a7a58;}
+    .bulk-bar .bulk-cancel{padding:8px 14px;background:none;border:2px solid var(--pastel-pink);color:var(--deep-pink);border-radius:20px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+    .order-checkbox{width:16px;height:16px;accent-color:var(--sage-green);cursor:pointer;}
+    .select-all-wrap{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-brown);font-weight:600;cursor:pointer;}
+ 
+    /* ── F11: Export PDF ── */
+    .btn-export{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:linear-gradient(135deg,#e74c3c,#c0392b);color:white;border:none;border-radius:20px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:0.2s;box-shadow:0 3px 10px rgba(231,76,60,0.3);}
+    .btn-export:hover{transform:translateY(-1px);box-shadow:0 5px 15px rgba(231,76,60,0.4);}
+ 
+  </style>
+</head>
+<body>
+  <div id="petals-container"></div>
+
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="lace-wrapper login-box">
+      <h2>🌸 Admin Login ✨</h2>
+      <div class="input-container">
+        <input type="password" id="admin-pass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') checkPassword()">
+        <span class="lock-icon" onclick="togglePassword()">🔒</span>
+      </div>
+      <button class="btn-stitched" id="login-btn" onclick="checkPassword()">Login</button>
+      <p id="login-error" style="color:#e63946;display:none;font-size:13px;margin-top:15px;font-weight:600;">❌ Incorrect Password</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard">
+    <div class="lace-wrapper">
+      <h1 class="header-title">SatinFuzz Flora ✨</h1>
+
+      <div id="refresh-bar">
+        <span id="last-updated">Last updated: —</span>
+        <span id="refresh-indicator">🔄 Refreshing...</span>
+        <button class="btn-refresh" id="btn-manual-refresh" onclick="manualRefresh()">
+          <span class="icon">🔄</span> Refresh Now
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-title">🌸 Active Orders</div><div class="stat-val" id="stat-active">0</div></div>
+        <div class="stat-card"><div class="stat-title">✨ Total Revenue</div><div class="stat-val">₱<span id="stat-rev">0</span></div></div>
+        <div class="stat-card"><div class="stat-title">🎀 Pend. Receivables</div><div class="stat-val">₱<span id="stat-pend">0</span></div></div>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('calendar',this)">📅 Calendar</button>
+        <button class="nav-tab" onclick="switchTab('orders',this)">📋 Order List</button>
+        <button class="nav-tab" onclick="switchTab('inventory',this)">🧶 Inventory</button>
+        <button class="nav-tab" onclick="switchTab('sheets',this)">📊 Sheets</button>
+        <button class="nav-tab" onclick="switchTab('analytics',this)">📈 Analytics</button>
+        <button class="nav-tab" onclick="switchTab('finance',this)">💰 Finance</button>
+        <button class="nav-tab" onclick="switchTab('settings',this)">⚙ Settings</button>
+      </div>
+
+      <!-- Calendar Tab -->
+      <div id="tab-calendar" class="tab-content active"><div id='calendar'></div></div>
+
+      <!-- Orders Tab -->
+      <div id="tab-orders" class="tab-content">
+        <div class="table-controls">
+          <input type="text" id="search-orders" placeholder="🔍 Search Name or Order #..." onkeyup="filterOrders()">
+          <select id="filter-status" onchange="filterOrders()">
+            <option value="All">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Pending Down Payment">Pending Down Payment</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Ready">Ready</option>
+            <option value="Pending Full Payment">Pending Full Payment</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+          <button class="btn-export" onclick="exportOrdersPDF()">📄 Export PDF</button>
+        </div>
+         <div class="bulk-bar" id="bulk-bar">
+          <span class="bulk-count" id="bulk-count">0 selected</span>
+          <select id="bulk-status">
+            <option value="">— Choose Status —</option>
+            <option value="New">New</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Pending Down Payment">Pending Down Payment</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Ready">Ready</option>
+            <option value="Pending Full Payment">Pending Full Payment</option>
+            <option value="Paid - In Progress">Paid - In Progress</option>
+            <option value="Paid - Ready">Paid - Ready</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button class="bulk-apply" onclick="applyBulkStatus()">Apply</button>
+          <button class="bulk-cancel" onclick="clearBulkSelection()">Cancel</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="order-table">
+            <thead><tr>
+              <th style="width:40px;text-align:center;">
+                <label class="select-all-wrap"><input type="checkbox" class="order-checkbox" id="selectAllOrders" onchange="toggleSelectAll(this)"/></label>
+              </th>
+              <th>Order #</th><th>Date</th><th>Customer</th><th>Contact</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody id="order-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inventory Tab -->
+      <div id="tab-inventory" class="tab-content">
+        <p style="font-size:13px;color:var(--deep-pink);margin-top:0;">*Use the <b>+ / -</b> buttons or type a number to instantly update your stock!</p>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Item Name</th><th>Cost</th><th>Current Stock</th><th>Low Limit</th></tr></thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sheets Tab -->
+      <div id="tab-sheets" class="tab-content">
+        <div class="sheet-sub-tabs" id="sheet-sub-tabs"></div>
+        <div id="sheet-panels-container"></div>
+      </div>
+<!-- Analytics Tab -->
+      <div id="tab-analytics" class="tab-content">
+        <h3 style="color:var(--sage-green);font-family:'Quicksand';margin-bottom:5px;">📈 Business Analytics</h3>
+        <p style="font-size:12px;color:#999;margin-bottom:15px;">Visual insights from your order data</p>
+        <div class="insight-row" id="insight-row">
+          <div class="insight-card"><div class="insight-label">📦 Total Orders</div><div class="insight-value" id="ins-total-orders">0</div></div>
+          <div class="insight-card"><div class="insight-label">💰 Avg Order Value</div><div class="insight-value" id="ins-aov">₱0</div></div>
+          <div class="insight-card"><div class="insight-label">✅ Completion Rate</div><div class="insight-value" id="ins-completion">0%</div></div>
+          <div class="insight-card"><div class="insight-label">📅 This Week</div><div class="insight-value" id="ins-week-orders">0</div><div class="insight-sub">orders</div></div>
+        </div>
+        <div class="analytics-grid">
+          <div class="chart-card">
+            <h4>📊 Order Status Breakdown</h4>
+            <canvas id="statusChart" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4>📈 Monthly Revenue Trend</h4>
+            <canvas id="revenueChart" height="220"></canvas>
+          </div>
+          <div class="chart-card" style="grid-column:1/-1;">
+            <h4>🏆 Top Product Categories</h4>
+            <canvas id="categoryChart" height="120"></canvas>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Finance Tab -->
+      <div id="tab-finance" class="tab-content">
+        <h3 style="color:var(--sage-green);font-family:'Quicksand';margin-bottom:5px;">💰 Financial Summary</h3>
+        <p style="font-size:12px;color:#999;margin-bottom:15px;">Revenue, costs, and profit tracking</p>
+        <button class="btn-refresh" onclick="loadFinancialSummary()" style="margin-bottom:20px;"><span class="icon">📊</span> Load Financial Summary</button>
+        <div id="finance-content" style="display:none;">
+          <div class="finance-grid">
+            <div class="stat-card"><div class="stat-title">📅 This Week Revenue</div><div class="stat-val" style="font-size:20px;" id="fin-week-rev">—</div></div>
+            <div class="stat-card"><div class="stat-title">📅 This Week Profit</div><div class="stat-val" style="font-size:20px;" id="fin-week-prof">—</div></div>
+            <div class="stat-card"><div class="stat-title">📅 This Week Orders</div><div class="stat-val" style="font-size:20px;" id="fin-week-orders">—</div></div>
+          </div>
+          <div class="chart-card" style="margin-bottom:20px;">
+            <h4>📈 Monthly Profit Trend</h4>
+            <canvas id="profitChart" height="160"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4>📋 Monthly Breakdown</h4>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="finance-table">
+                <thead><tr><th>Month</th><th>Orders</th><th>Revenue (₱)</th><th>Cost (₱)</th><th>Profit (₱)</th></tr></thead>
+                <tbody id="finance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+ 
+      <!-- Settings Tab -->
+      <div id="tab-settings" class="tab-content">
+        <h3 style="color:var(--sage-green);font-family:'Quicksand';">🔒 Security Settings</h3>
+        <p style="font-size:14px;">Update the password used to access this Admin Dashboard.</p>
+        <div style="max-width:300px;">
+          <input type="text" id="new-password" placeholder="Enter New Password" style="margin-bottom:15px;">
+          <button class="btn-stitched" id="btn-pass" onclick="changePassword()">Save New Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER STATUS MODAL (existing) -->
+  <div id="order-modal">
+    <div class="modal-content">
+      <h3 id="m-orderNum">Order Details</h3>
+      <div class="info-row"><span class="info-label">Customer:</span><span class="info-data" id="m-name"></span></div>
+      <div class="info-row"><span class="info-label">Contact:</span><span class="info-data" id="m-contact"></span></div>
+      <div class="info-row"><span class="info-label">Location:</span><span class="info-data" id="m-address"></span></div>
+      <div class="info-row"><span class="info-label">Date:</span><span class="info-data" id="m-date"></span></div>
+      <div class="info-row"><span class="info-label">Items:</span><span class="info-data" id="m-items" style="max-width:220px;text-align:right;word-break:break-word;"></span></div>
+      <div class="info-row"><span class="info-label">Total Price:</span><span class="info-data" id="m-price"></span></div>
+      <label class="info-label" style="display:block;margin-top:20px;text-align:center;">Change Order Status:</label>
+      <select id="m-status">
+        <option value="New">New</option><option value="Confirmed">Confirmed</option>
+        <option value="Pending Down Payment">Pending Down Payment</option>
+        <option value="In Progress">In Progress</option><option value="Ready">Ready</option>
+        <option value="Pending Full Payment">Pending Full Payment</option>
+        <option value="Paid - In Progress">Paid - In Progress</option>
+        <option value="Paid - Ready">Paid - Ready</option>
+        <option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option>
+      </select>
+      <button class="btn-stitched" id="save-btn" onclick="saveStatus()">Save Status</button>
+      <button class="btn-close" onclick="closeModal()">Close Window</button>
+    </div>
+  </div>
+
+  <!-- ✅ NEW: SMS DETAIL MODAL -->
+  <div id="sms-modal">
+    <div class="sms-modal-content">
+      <div class="sms-modal-header">
+        <h3>📱 Order Details &amp; SMS Message</h3>
+        <button class="sms-modal-close" onclick="closeSmsModal()">✕</button>
+      </div>
+      <div class="sms-modal-meta" id="sms-modal-meta"></div>
+      <div class="sms-modal-body">
+        <h4>📨 SMS Message to Customer</h4>
+        <div class="sms-text-box" id="sms-text-box"></div>
+      </div>
+      <div class="sms-modal-footer">
+        <button class="btn-copy-sms" id="btn-copy-sms" onclick="copySmsText()">📋 Copy SMS Text</button>
+        <button class="btn-close-sms" onclick="closeSmsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var globalOrders = [], globalMaterials = [], globalSheetData = {};
+    var currentOrderId = "", calendarInstance = null, autoRefreshTimer = null;
+    var AUTO_REFRESH_MS = 60000;
+
+    var SHEET_CONFIG = {
+      "Customer Orders":       { editable: true,  statusCol: 10, statusOptions: ["New","Confirmed","Pending Down Payment","In Progress","Ready","Pending Full Payment","Paid - In Progress","Paid - Ready","Delivered","Cancelled"] },
+      "💬 Feedback":           { editable: true,  statusCol: 7,  statusOptions: ["Pending","Approved","Rejected"] },
+      "Materials":             { editable: false },
+      "Flower Pricing":        { editable: true },
+      "🌸 Products & Prices":  { editable: true,  dropdowns: { 5: ["YES","NO"], 8: ["YES","NO"] } },
+      "🎁 Add-On":             { editable: true,  dropdowns: { 2: ["YES","NO"] } },
+      "Summary":               { editable: true },
+      "📈 Financial Tracker":  { editable: true },
+      "⚙ Settings":           { editable: false }
+    };
+
+    var SHEET_ORDER = [
+      "Customer Orders","💬 Feedback","Materials","Flower Pricing",
+      "🌸 Products & Prices","🎁 Add-On","Summary","📈 Financial Tracker","⚙ Settings"
+    ];
+
+     var SHEET_ICONS = {
+      "Customer Orders":"📋","💬 Feedback":"💬","Materials":"🧶","Flower Pricing":"🌸",
+      "🌸 Products & Prices":"🏷","🎁 Add-On":"🎁","Summary":"📊","📈 Financial Tracker":"📈","⚙ Settings":"⚙"
+    };
+ 
+    // Clean display names — strips emoji prefixes to prevent duplication
+    var SHEET_DISPLAY_NAMES = {
+      "Customer Orders":"Customer Orders",
+      "💬 Feedback":"Feedback",
+      "Materials":"Materials",
+      "Flower Pricing":"Flower Pricing",
+      "🌸 Products & Prices":"Products & Prices",
+      "🎁 Add-On":"Add-On",
+      "Summary":"Summary",
+      "📈 Financial Tracker":"Financial Tracker",
+      "⚙ Settings":"Settings"
+    };
+ 
+
+    // SMS column index in Customer Orders (0-indexed) = col M = index 12
+    var SMS_COL_INDEX = 12;
+
+    document.addEventListener("DOMContentLoaded", function() {
+      var container = document.getElementById("petals-container");
+      for (var i = 0; i < 30; i++) {
+        var petal = document.createElement("div");
+        petal.innerHTML = "🌸"; petal.className = "petal";
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.animationDuration = (Math.random() * 3 + 5) + "s";
+        petal.style.animationDelay = Math.random() * 5 + "s";
+        petal.style.fontSize = (Math.random() * 10 + 15) + "px";
+        container.appendChild(petal);
+      }
+    });
+
+    function togglePassword() {
+      var p = document.getElementById("admin-pass"), i = document.querySelector(".lock-icon");
+      if (p.type === "password") { p.type = "text"; i.innerText = "🔓"; } else { p.type = "password"; i.innerText = "🔒"; }
+    }
+
+    function checkPassword() {
+      var btn = document.getElementById('login-btn'), pass = document.getElementById('admin-pass').value;
+      btn.innerText = "Verifying... ✨"; btn.disabled = true;
+      google.script.run.withSuccessHandler(function(isValid) {
+        if (isValid) {
+          btn.innerText = "Loading Data... ⏳";
+          fetchDashboardData(function() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            startAutoRefresh();
+          });
+        } else {
+          document.getElementById('login-error').style.display = 'block';
+          btn.innerText = "Login"; btn.disabled = false;
+        }
+      }).verifyAdminPassword(pass);
+    }
+
+    function fetchDashboardData(onDone) {
+      showRefreshIndicator(true);
+      google.script.run
+        .withSuccessHandler(function(data) {
+          showRefreshIndicator(false);
+          globalOrders    = data.orders;
+          globalMaterials = data.materials;
+          document.getElementById('stat-active').innerText = data.stats.activeOrders;
+          document.getElementById('stat-rev').innerText    = data.stats.totalRevenue.toLocaleString();
+          document.getElementById('stat-pend').innerText   = data.stats.pendingReceivables.toLocaleString();
+          renderOrderList();
+          renderInventory(data.materials);
+          updateLastUpdated();
+          if (calendarInstance) { rebuildCalendar(); } else { initCalendar(); }
+          if (onDone) onDone();
+        })
+        .withFailureHandler(function(err) {
+          showRefreshIndicator(false);
+          console.error("Error loading dashboard data:", err.message);
+        })
+        .getDashboardData();
+    }
+
+    var sheetsLoaded = false;
+    function fetchSheetData(onDone) {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          globalSheetData = data;
+          renderAllSheetPanels();
+          sheetsLoaded = true;
+          if (onDone) onDone();
+        })
+        .withFailureHandler(function(err) { console.error("Error loading sheet data:", err.message); })
+        .getAllSheetsData();
+    }
+
+    function startAutoRefresh() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(function() { fetchDashboardData(null); }, AUTO_REFRESH_MS);
+    }
+
+    function manualRefresh() {
+      var btn = document.getElementById('btn-manual-refresh');
+      btn.classList.add('spinning'); btn.disabled = true;
+      fetchDashboardData(function() {
+        btn.classList.remove('spinning'); btn.disabled = false;
+        if (sheetsLoaded) { sheetsLoaded = false; fetchSheetData(null); }
+      });
+    }
+
+    function showRefreshIndicator(show) { document.getElementById('refresh-indicator').style.display = show ? 'inline' : 'none'; }
+    function updateLastUpdated() {
+      var now = new Date(), h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+      var ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+      document.getElementById('last-updated').innerText = 'Last updated: ' + h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + ' ' + ampm;
+    }
+
+   function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
+      document.querySelectorAll('.nav-tab').forEach(function(el) { el.classList.remove('active'); });
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'calendar' && calendarInstance) calendarInstance.render();
+      if (tabId === 'sheets' && !sheetsLoaded) fetchSheetData(null);
+      if (tabId === 'analytics') renderAnalytics();
+    }
+
+    function getStatusColors(status) {
+      if (status === "Delivered")             return {bg:"#b6d7a8",txt:"#000"};
+      if (status === "Cancelled")             return {bg:"#85200c",txt:"#fff"};
+      if (status === "Pending Down Payment")  return {bg:"#38761d",txt:"#fff"};
+      if (status === "Pending Full Payment")  return {bg:"#6aa84f",txt:"#fff"};
+      if (status === "Paid - Ready")          return {bg:"#00cc44",txt:"#fff"};
+      if (status === "Paid - In Progress")    return {bg:"#f6b26b",txt:"#fff"};
+      if (status === "Confirmed")             return {bg:"#6aa84f",txt:"#fff"};
+      if (status === "New")                   return {bg:"#fff2cc",txt:"#000"};
+      if (status === "In Progress")           return {bg:"#6d9eeb",txt:"#fff"};
+      if (status === "Ready")                 return {bg:"#ffff00",txt:"#000"};
+      return {bg:"#1b4d3e",txt:"#fff"};
+    }
+
+    // Calendar
+    function buildCalendarEvents() {
+      return globalOrders.map(function(o) {
+        var colors = getStatusColors(o.status);
+        return { id: o.id, title: o.id + " - " + o.customerName, start: o.date,
+          backgroundColor: colors.bg, borderColor: colors.bg, textColor: colors.txt, extendedProps: o };
+      });
+    }
+    function initCalendar() {
+      calendarInstance = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'dayGridMonth',
+        headerToolbar: { left:'prev,next today', center:'title', right:'dayGridMonth,timeGridWeek' },
+        events: buildCalendarEvents(),
+        eventClick: function(info) { openModal(info.event.extendedProps); }
+      });
+      calendarInstance.render();
+    }
+    function rebuildCalendar() {
+      calendarInstance.removeAllEvents();
+      buildCalendarEvents().forEach(function(ev) { calendarInstance.addEvent(ev); });
+    }
+
+    // Order List
+function renderOrderList() {
+      var tbody = document.getElementById("order-tbody"); tbody.innerHTML = "";
+      var searchStr    = document.getElementById("search-orders").value.toLowerCase();
+      var statusFilter = document.getElementById("filter-status").value;
+      globalOrders.forEach(function(o) {
+        if (statusFilter !== "All" && o.status !== statusFilter) return;
+        if (searchStr && !o.id.toLowerCase().includes(searchStr) && !o.customerName.toLowerCase().includes(searchStr)) return;
+        var tr = document.createElement("tr");
+        var colors = getStatusColors(o.status);
+        var smsLink = '<a href="sms:' + o.contact + '" class="contact-link">📱 ' + o.contact + '</a>';
+        tr.innerHTML = 
+          '<td style="text-align:center;"><input type="checkbox" class="order-checkbox order-bulk-cb" value="' + o.id + '" onchange="updateBulkCount()"/></td>' +
+          '<td><b>' + o.id + '</b></td><td>' + o.date + '</td><td>' + o.customerName + '</td><td>' + smsLink + '</td>' +
+          '<td><span class="status-badge" style="background:' + colors.bg + ';color:' + colors.txt + ';">' + o.status + '</span></td>' +
+          '<td><button onclick="openModalById(\'' + o.id + '\')" style="background:var(--deep-pink);color:white;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;margin-right:4px;">Edit</button>' +
+          '<button onclick="openSmsModalById(\'' + o.id + '\')" style="background:var(--sage-green);color:white;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;">📱 SMS</button></td>';
+        tbody.appendChild(tr);
+      });
+      clearBulkSelection();
+    }
+    function filterOrders() { renderOrderList(); }
+
+    // Inventory
+    function renderInventory(materials) {
+      var tbody = document.getElementById("inventory-tbody"); tbody.innerHTML = "";
+      materials.forEach(function(m) {
+        var tr = document.createElement("tr");
+        var isLow = parseInt(m.currentStock) <= parseInt(m.lowStockLimit) ? "low-stock" : "";
+        tr.className = isLow;
+        tr.innerHTML = '<td>' + m.name + '</td><td>' + m.unitCost + '</td>' +
+          '<td><div style="display:flex;align-items:center;gap:5px;">' +
+          '<button onclick="quickStock(\'' + m.name + '\',-1,this)" style="padding:2px 8px;cursor:pointer;border-radius:5px;border:1px solid var(--deep-pink);background:#fff;color:var(--deep-pink);font-weight:bold;">-</button>' +
+          '<input type="number" value="' + m.currentStock + '" onchange="instantUpdate(\'' + m.name + '\',\'stock\',this.value,this)" style="width:50px;text-align:center;padding:4px;border-radius:5px;border:1px solid var(--pastel-pink);outline:none;">' +
+          '<button onclick="quickStock(\'' + m.name + '\',1,this)" style="padding:2px 8px;cursor:pointer;border-radius:5px;border:1px solid var(--deep-pink);background:#fff;color:var(--deep-pink);font-weight:bold;">+</button>' +
+          '</div></td>' +
+          '<td><input type="number" value="' + m.lowStockLimit + '" onchange="instantUpdate(\'' + m.name + '\',\'limit\',this.value,this)" style="width:60px;text-align:center;padding:4px;border-radius:5px;border:1px solid var(--pastel-pink);outline:none;"></td>';
+        tbody.appendChild(tr);
+      });
+    }
+    function instantUpdate(name, field, val, element) {
+      var tr = element.closest('tr');
+      var stockInput = tr.querySelectorAll('input')[0];
+      var limitInput = tr.querySelectorAll('input')[1];
+      tr.classList.toggle('low-stock', parseInt(stockInput.value||0) <= parseInt(limitInput.value||0));
+      google.script.run.withFailureHandler(function(err) { alert("Error: " + err.message); }).updateInventoryLevel(name, field, val);
+    }
+    function quickStock(name, change, btn) {
+      var input = btn.parentElement.querySelector('input');
+      var newVal = Math.max(0, parseInt(input.value||0) + change);
+      input.value = newVal;
+      instantUpdate(name, 'stock', newVal, input);
+    }
+
+    // ── Sheet Panels ──
+function renderAllSheetPanels() {
+      var tabsEl = document.getElementById('sheet-sub-tabs');
+      var panelsEl = document.getElementById('sheet-panels-container');
+      tabsEl.innerHTML = ''; panelsEl.innerHTML = '';
+      var firstActive = true;
+      SHEET_ORDER.forEach(function(sheetName) {
+        if (!globalSheetData[sheetName]) return;
+        var tabBtn = document.createElement('button');
+        tabBtn.className = 'sheet-sub-tab' + (firstActive ? ' active' : '');
+        // FIX: Use clean display name to avoid double emojis
+        var displayName = SHEET_DISPLAY_NAMES[sheetName] || sheetName;
+        var icon = SHEET_ICONS[sheetName] || '📄';
+        tabBtn.textContent = icon + ' ' + displayName;
+        tabBtn.onclick = (function(sn) { return function() { switchSheetPanel(sn); }; })(sheetName);
+        tabBtn.id = 'sstab-' + sanitize(sheetName);
+        tabsEl.appendChild(tabBtn);
+        var panel = document.createElement('div');
+        panel.className = 'sheet-panel' + (firstActive ? ' active' : '');
+        panel.id = 'sspanel-' + sanitize(sheetName);
+        panel.innerHTML = buildSheetPanelHTML(sheetName);
+        panelsEl.appendChild(panel);
+        firstActive = false;
+      });
+    }
+ 
+
+    function switchSheetPanel(sheetName) {
+      document.querySelectorAll('.sheet-sub-tab').forEach(function(el) { el.classList.remove('active'); });
+      document.querySelectorAll('.sheet-panel').forEach(function(el) { el.classList.remove('active'); });
+      document.getElementById('sstab-' + sanitize(sheetName)).classList.add('active');
+      document.getElementById('sspanel-' + sanitize(sheetName)).classList.add('active');
+    }
+
+    function sanitize(str) { return str.replace(/[^a-zA-Z0-9]/g, '_'); }
+
+function buildSheetPanelHTML(sheetName) {
+      var cfg       = SHEET_CONFIG[sheetName] || {};
+      var isEditable = cfg.editable === true;
+      var data      = globalSheetData[sheetName];
+      var headers   = data.headers || [];
+      var rows      = data.rows   || [];
+      var sn        = sanitize(sheetName);
+      var isOrders  = sheetName === "Customer Orders";
+      // Clean display name
+      var displayName = SHEET_DISPLAY_NAMES[sheetName] || sheetName;
+      var icon = SHEET_ICONS[sheetName] || '📄';
+ 
+      var html = '<div class="sheet-toolbar">';
+      html += '<span class="sheet-toolbar-title">' + icon + ' ' + displayName + '</span>';
+      if (isEditable) {
+        html += '<span class="sheet-hint">Click any cell to edit</span>';
+        html += '<button class="btn-sm btn-add-row" onclick="addSheetRow(\'' + sn + '\',\'' + escJS(sheetName) + '\')">+ Add Row</button>';
+        html += '<button class="btn-sm btn-save-sheet" onclick="saveSheet(\'' + sn + '\',\'' + escJS(sheetName) + '\')">💾 Save Changes</button>';
+        html += '<span class="save-status" id="savest-' + sn + '"></span>';
+      }
+      if (isOrders) html += '<span class="sheet-hint" style="color:var(--sage-green);">💡 Click a row to view order details + SMS</span>';
+      html += '</div>';
+ 
+      html += '<div class="sheet-table-wrap"><table class="sheet-table" id="sst-' + sn + '">';
+      html += '<thead><tr>';
+      if (isEditable) html += '<th style="width:36px;text-align:center;">Del</th>';
+      headers.forEach(function(h, ci) {
+        var label = (isOrders && ci === SMS_COL_INDEX) ? '📱 SMS (click row)' : escHTML(String(h));
+        html += '<th>' + label + '</th>';
+      });
+      html += '</tr></thead>';
+      html += '<tbody id="sstbody-' + sn + '">';
+      rows.forEach(function(row, ri) {
+        html += buildSheetRowHTML(sn, sheetName, row, ri, headers, isEditable, cfg, isOrders);
+      });
+      html += '</tbody></table></div>';
+      return html;
+    }
+
+ function buildSheetRowHTML(sn, sheetName, row, ri, headers, isEditable, cfg, isOrders) {
+      var rowAttrs = '';
+      if (isOrders && row[0]) {
+        rowAttrs = ' class="order-row" onclick="openSmsModalByRowId(\'' + escJS(String(row[0])) + '\')"';
+      }
+      var html = '<tr id="row-' + sn + '-' + ri + '"' + rowAttrs + '>';
+      if (isEditable) {
+        html += '<td style="text-align:center;" onclick="event.stopPropagation();">' +
+          '<button class="btn-delete-row" onclick="deleteSheetRow(\'' + sn + '\',\'' + escJS(sheetName) + '\',' + ri + ')">🗑</button></td>';
+      }
+      headers.forEach(function(h, ci) {
+        var cellVal = (row[ci] !== undefined && row[ci] !== null) ? row[ci] : '';
+        var isSmsCol = isOrders && ci === SMS_COL_INDEX;
+ 
+        // FIX: Format numbers with too many decimal places
+        var displayVal = formatCellDisplay(cellVal);
+ 
+        if (isSmsCol) {
+          var preview = String(cellVal).substring(0, 60) + (String(cellVal).length > 60 ? '...' : '');
+          html += '<td class="cell-sms" title="Click row to view full SMS">' + escHTML(preview) + '</td>';
+        } else if (isEditable) {
+          var dropdownOptions = null;
+          if (cfg.statusCol !== undefined && ci === cfg.statusCol && cfg.statusOptions) dropdownOptions = cfg.statusOptions;
+          else if (cfg.dropdowns && cfg.dropdowns[ci]) dropdownOptions = cfg.dropdowns[ci];
+          html += '<td class="editable-cell" onclick="event.stopPropagation();startCellEdit(this,\'' + sn + '\',' + ri + ',' + ci + ',\'' + escJS(String(cellVal)) + '\',' + JSON.stringify(dropdownOptions) + ')">' + escHTML(displayVal) + '</td>';
+        } else {
+          html += '<td>' + escHTML(displayVal) + '</td>';
+        }
+      });
+      html += '</tr>';
+      return html;
+    }
+ 
+    // NEW HELPER: Format cell display — fix long decimals
+    function formatCellDisplay(val) {
+      if (val === '' || val === null || val === undefined) return '';
+      var str = String(val);
+      // Check if it's a number with excessive decimal places
+      var num = Number(str);
+      if (!isNaN(num) && isFinite(num) && str.indexOf('.') !== -1) {
+        var parts = str.split('.');
+        if (parts[1] && parts[1].length > 2) {
+          return num.toFixed(2);
+        }
+      }
+      return str;
+    }
+
+    function startCellEdit(td, sn, ri, ci, currentVal, dropdownOptions) {
+      if (td.querySelector('input') || td.querySelector('select')) return;
+      td.setAttribute('data-original', td.innerText);
+      td.innerHTML = '';
+      var input;
+      if (dropdownOptions && dropdownOptions.length) {
+        input = document.createElement('select');
+        dropdownOptions.forEach(function(opt) {
+          var o = document.createElement('option'); o.value = opt; o.textContent = opt;
+          if (opt === currentVal) o.selected = true;
+          input.appendChild(o);
+        });
+      } else {
+        input = document.createElement('input'); input.type = 'text'; input.value = currentVal;
+      }
+      td.appendChild(input); input.focus();
+      if (input.tagName === 'INPUT') input.select();
+      function finishEdit() {
+        var newVal = input.value;
+        td.innerHTML = escHTML(newVal); td.setAttribute('data-value', newVal);
+        var sheetName = getSheetNameBySn(sn);
+        if (sheetName && globalSheetData[sheetName] && globalSheetData[sheetName].rows[ri] !== undefined)
+          globalSheetData[sheetName].rows[ri][ci] = newVal;
+      }
+      input.addEventListener('blur', finishEdit);
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') input.blur();
+        if (e.key === 'Escape') { td.innerHTML = escHTML(td.getAttribute('data-original')); }
+      });
+      if (input.tagName === 'SELECT') input.addEventListener('change', function() { input.blur(); });
+    }
+
+    function getSheetNameBySn(sn) {
+      for (var k in SHEET_CONFIG) { if (sanitize(k) === sn) return k; }
+      return null;
+    }
+
+    function addSheetRow(sn, sheetName) {
+      var data = globalSheetData[sheetName];
+      var headers = data.headers || [];
+      var newRow = headers.map(function() { return ''; });
+      var ri = data.rows.length;
+      data.rows.push(newRow);
+      var cfg = SHEET_CONFIG[sheetName] || {};
+      var tbody = document.getElementById('sstbody-' + sn);
+      var tr = document.createElement('tr');
+      tr.id = 'row-' + sn + '-' + ri; tr.className = 'row-new';
+      var isOrders = sheetName === "Customer Orders";
+      var fullHtml = buildSheetRowHTML(sn, sheetName, newRow, ri, headers, true, cfg, isOrders);
+      var innerHtml = fullHtml.replace(/^<tr[^>]*>/, '').replace(/<\/tr>$/, '');
+      tr.innerHTML = innerHtml;
+      tbody.appendChild(tr);
+      tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function deleteSheetRow(sn, sheetName, ri) {
+      if (!confirm('Delete this row? This cannot be undone after saving.')) return;
+      var data = globalSheetData[sheetName];
+      if (data && data.rows[ri] !== undefined) data.rows[ri] = null;
+      var tr = document.getElementById('row-' + sn + '-' + ri);
+      if (tr) { tr.style.opacity = '0.3'; tr.style.textDecoration = 'line-through'; tr.style.pointerEvents = 'none'; }
+    }
+
+    function saveSheet(sn, sheetName) {
+      var data  = globalSheetData[sheetName];
+      var stEl  = document.getElementById('savest-' + sn);
+      if (!data) return;
+      stEl.className = 'save-status'; stEl.textContent = '⏳ Saving...';
+      var tbody   = document.getElementById('sstbody-' + sn);
+      var rowEls  = tbody.querySelectorAll('tr');
+      var headers = data.headers || [];
+      var liveRows = [];
+      rowEls.forEach(function(tr) {
+        if (tr.style.textDecoration === 'line-through') return;
+        var cells = tr.querySelectorAll('td');
+        var rowData = [];
+        for (var ci = 1; ci < cells.length; ci++) {
+          var cell = cells[ci]; var inp = cell.querySelector('input') || cell.querySelector('select');
+          rowData.push(inp ? inp.value : cell.innerText);
+        }
+        while (rowData.length < headers.length) rowData.push('');
+        liveRows.push(rowData.slice(0, headers.length));
+      });
+      google.script.run
+        .withSuccessHandler(function() {
+          stEl.className = 'save-status ok'; stEl.textContent = '✅ Saved!';
+          setTimeout(function() { stEl.textContent = ''; }, 3000);
+          if (sheetName === 'Customer Orders' || sheetName === '💬 Feedback') fetchDashboardData(null);
+        })
+        .withFailureHandler(function(err) {
+          stEl.className = 'save-status err'; stEl.textContent = '❌ Error: ' + err.message;
+        })
+        .saveSheetData(sheetName, liveRows);
+    }
+
+    // ── Order Modal ──
+    function openModalById(orderId) {
+      var order = globalOrders.find(function(o) { return o.id === orderId; });
+      if (order) openModal(order);
+    }
+    function openModal(o) {
+      currentOrderId = o.id;
+      document.getElementById('m-orderNum').innerText  = o.id + " - " + o.customerName;
+      document.getElementById('m-name').innerText      = o.customerName;
+      document.getElementById('m-contact').innerText   = o.contact;
+      document.getElementById('m-address').innerText   = o.address;
+      document.getElementById('m-date').innerText      = o.date;
+      document.getElementById('m-items').innerText     = o.items;
+      document.getElementById('m-price').innerText     = "₱" + o.totalPrice.toLocaleString();
+      document.getElementById('m-status').value        = o.status;
+      document.getElementById('order-modal').classList.add('show');
+    }
+    function closeModal() {
+      document.getElementById('order-modal').classList.remove('show');
+      document.getElementById('save-btn').innerText = "Save Status";
+    }
+    function saveStatus() {
+      var newStatus = document.getElementById('m-status').value;
+      var btn = document.getElementById('save-btn');
+      btn.innerText = "Syncing... ✨"; btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function() {
+          btn.innerText = "Saved! ✔"; btn.disabled = false;
+          setTimeout(function() { closeModal(); fetchDashboardData(null); }, 800);
+        })
+        .updateCalendarOrderStatus(currentOrderId, newStatus);
+    }
+
+    // ── ✅ NEW: SMS Detail Modal ──
+    function openSmsModalById(orderId) {
+      var order = globalOrders.find(function(o) { return o.id === orderId; });
+      if (order) openSmsModal(order);
+    }
+    function openSmsModalByRowId(orderId) {
+      openSmsModalById(orderId);
+    }
+function openSmsModal(o) {
+      var metaHtml =
+        '<div class="sms-meta-item"><span class="sms-meta-label">Order #</span><span class="sms-meta-value">' + escHTML(o.id) + '</span></div>' +
+        '<div class="sms-meta-item"><span class="sms-meta-label">Customer</span><span class="sms-meta-value">' + escHTML(o.customerName) + '</span></div>' +
+        '<div class="sms-meta-item"><span class="sms-meta-label">Contact</span><span class="sms-meta-value">' + escHTML(o.contact) + '</span></div>' +
+        '<div class="sms-meta-item"><span class="sms-meta-label">Preferred Date</span><span class="sms-meta-value">' + escHTML(o.date) + '</span></div>' +
+        '<div class="sms-meta-item"><span class="sms-meta-label">Total</span><span class="sms-meta-value" style="color:var(--sage-green);font-weight:700;">₱' + o.totalPrice.toLocaleString() + '</span></div>' +
+        '<div class="sms-meta-item"><span class="sms-meta-label">Status</span><span class="sms-meta-value">' + escHTML(o.status) + '</span></div>';
+      if (o.timestamp) {
+        metaHtml += '<div class="sms-meta-item" style="grid-column:1/-1;"><span class="sms-meta-label">📅 Order Placed</span><span class="sms-meta-value">' + escHTML(o.timestamp) + '</span></div>';
+      }
+      if (o.addOns && o.addOns.trim()) {
+        metaHtml += '<div class="sms-meta-item" style="grid-column:1/-1;"><span class="sms-meta-label">🎁 Add-Ons</span><span class="sms-meta-value">' + escHTML(o.addOns) + '</span></div>';
+      }
+      if (o.notes && o.notes.trim()) {
+        metaHtml += '<div class="sms-meta-item" style="grid-column:1/-1;"><span class="sms-meta-label">📝 Order Notes</span><span class="sms-meta-value" style="white-space:pre-wrap;">' + escHTML(o.notes) + '</span></div>';
+      }
+      if (o.personalizedLetter && o.personalizedLetter.trim()) {
+        metaHtml += '<div class="sms-meta-item" style="grid-column:1/-1;border-top:2px dashed var(--pastel-pink);padding-top:8px;margin-top:4px;"><span class="sms-meta-label">💌 Personalized Letter</span><span class="sms-meta-value" style="white-space:pre-wrap;font-style:italic;color:var(--deep-pink);">' + escHTML(o.personalizedLetter) + '</span></div>';
+      }
+      document.getElementById('sms-modal-meta').innerHTML = metaHtml;
+      document.getElementById('sms-text-box').textContent = o.smsMessage || "(No SMS message found)";
+      var copyBtn = document.getElementById('btn-copy-sms');
+      copyBtn.classList.remove('copied'); copyBtn.textContent = '📋 Copy SMS Text';
+      document.getElementById('sms-modal').classList.add('show');
+    }
+    function closeSmsModal() { document.getElementById('sms-modal').classList.remove('show'); }
+    function copySmsText() {
+      var text = document.getElementById('sms-text-box').textContent;
+      var btn  = document.getElementById('btn-copy-sms');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.classList.add('copied'); btn.textContent = '✅ Copied!';
+          setTimeout(function() { btn.classList.remove('copied'); btn.textContent = '📋 Copy SMS Text'; }, 2500);
+        }).catch(function() { fallbackCopy(text, btn); });
+      } else { fallbackCopy(text, btn); }
+    }
+    function fallbackCopy(text, btn) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); btn.classList.add('copied'); btn.textContent = '✅ Copied!'; }
+      catch(e) { btn.textContent = '❌ Copy failed — select text manually'; }
+      document.body.removeChild(ta);
+      setTimeout(function() { btn.classList.remove('copied'); btn.textContent = '📋 Copy SMS Text'; }, 2500);
+    }
+
+    // Close SMS modal when clicking backdrop
+    document.addEventListener('click', function(e) {
+      var modal = document.getElementById('sms-modal');
+      if (e.target === modal) closeSmsModal();
+    });
+
+    // Settings
+    function changePassword() {
+      var newPass = document.getElementById("new-password").value;
+      if (!newPass) return alert("Please enter a new password.");
+      var btn = document.getElementById("btn-pass"); btn.innerText = "Saving..."; btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(res) { alert(res); btn.innerText = "Save New Password"; btn.disabled = false; document.getElementById("new-password").value = ""; })
+        .updateAdminPassword(newPass);
+    }
+
+    // Utilities
+    function escHTML(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function escJS(str) { return String(str).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+        // ── Analytics ──
+    var analyticsRendered = false;
+    var chartInstances = {};
+ 
+    function renderAnalytics() {
+      if (analyticsRendered) {
+        // Destroy existing charts before re-rendering
+        Object.keys(chartInstances).forEach(function(k) {
+          if (chartInstances[k]) chartInstances[k].destroy();
+        });
+      }
+ 
+      var totalOrders = globalOrders.length;
+      var deliveredOrders = globalOrders.filter(function(o) { return o.status === 'Delivered'; });
+      var totalRevenue = deliveredOrders.reduce(function(s,o) { return s + o.totalPrice; }, 0);
+      var aov = deliveredOrders.length > 0 ? totalRevenue / deliveredOrders.length : 0;
+      var completionRate = totalOrders > 0 ? Math.round((deliveredOrders.length / totalOrders) * 100) : 0;
+ 
+      var weekAgo = new Date(Date.now() - 7*24*60*60*1000);
+      var weekOrders = globalOrders.filter(function(o) {
+        try { return new Date(o.date) >= weekAgo; } catch(e) { return false; }
+      }).length;
+ 
+      document.getElementById('ins-total-orders').textContent = totalOrders;
+      document.getElementById('ins-aov').textContent = '₱' + aov.toFixed(0);
+      document.getElementById('ins-completion').textContent = completionRate + '%';
+      document.getElementById('ins-week-orders').textContent = weekOrders;
+ 
+      // Status doughnut chart
+      var statusCount = {};
+      globalOrders.forEach(function(o) { statusCount[o.status] = (statusCount[o.status] || 0) + 1; });
+      var statuses = Object.keys(statusCount);
+      var statusColors = statuses.map(function(s) { return getStatusColors(s).bg; });
+      chartInstances.status = new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: { labels: statuses, datasets: [{ data: statuses.map(function(s){ return statusCount[s]; }), backgroundColor: statusColors, borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, plugins: { legend: { position: 'right', labels: { font: { family: 'Poppins', size: 11 }, padding: 8 } } } }
+      });
+ 
+      // Monthly revenue line chart
+      var monthlyRev = {};
+      deliveredOrders.forEach(function(o) {
+        if (!o.date) return;
+        var mk = o.date.substring(0, 7);
+        monthlyRev[mk] = (monthlyRev[mk] || 0) + o.totalPrice;
+      });
+      var months = Object.keys(monthlyRev).sort();
+      chartInstances.revenue = new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: { labels: months.map(function(m){ return m; }), datasets: [{ label: 'Revenue (₱)', data: months.map(function(m){ return monthlyRev[m]; }), borderColor: '#689c76', backgroundColor: 'rgba(104,156,118,0.12)', tension: 0.4, fill: true, pointBackgroundColor: '#689c76', pointRadius: 5, pointHoverRadius: 7 }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: function(v){ return '₱' + v.toLocaleString(); } } } } }
+      });
+ 
+      // Category bar chart
+      var catCount = {};
+      globalOrders.forEach(function(o) {
+        var items = o.items || '';
+        items.split('\n').forEach(function(line) {
+          if (line.trim()) catCount['Orders'] = (catCount['Orders'] || 0);
+        });
+      });
+      // Use category data from orders
+      var catData = {};
+      globalOrders.forEach(function(o) {
+        var cats = o.items.split('\n');
+        cats.forEach(function(line) {
+          var match = line.match(/\d+x\s+(.+?)\s+\(₱/);
+          if (match) {
+            var product = match[1].trim();
+            catData[product] = (catData[product] || 0) + 1;
+          }
+        });
+      });
+      var sortedProducts = Object.keys(catData).sort(function(a,b){ return catData[b] - catData[a]; }).slice(0, 8);
+      var barColors = ['#f0a3b6','#689c76','#f9c74f','#6d9eeb','#f6b26b','#b6d7a8','#e6d5f7','#ffcba4'];
+      chartInstances.category = new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: { labels: sortedProducts, datasets: [{ label: 'Times Ordered', data: sortedProducts.map(function(p){ return catData[p]; }), backgroundColor: barColors.slice(0, sortedProducts.length), borderRadius: 8, borderSkipped: false }] },
+        options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+      });
+ 
+      analyticsRendered = true;
+    }
+ 
+    // ── Finance ──
+    var financeChartInstance = null;
+ 
+    function loadFinancialSummary() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          document.getElementById('finance-content').style.display = 'block';
+          document.getElementById('fin-week-rev').textContent = '₱' + (data.weekly.revenue || 0).toLocaleString();
+          document.getElementById('fin-week-prof').textContent = '₱' + (data.weekly.profit || 0).toLocaleString();
+          document.getElementById('fin-week-orders').textContent = data.weekly.orders || 0;
+ 
+          // Monthly table
+          var tbody = document.getElementById('finance-tbody');
+          tbody.innerHTML = '';
+          if (data.monthly && data.monthly.length) {
+            data.monthly.forEach(function(m) {
+              var tr = document.createElement('tr');
+              var profitColor = m.profit >= 0 ? 'var(--sage-green)' : '#e74c3c';
+              tr.innerHTML = '<td><b>' + m.month + '</b></td>' +
+                '<td>' + m.orders + '</td>' +
+                '<td style="color:var(--sage-green);font-weight:600;">₱' + m.revenue.toLocaleString() + '</td>' +
+                '<td>₱' + m.cost.toLocaleString() + '</td>' +
+                '<td style="color:' + profitColor + ';font-weight:700;">₱' + m.profit.toLocaleString() + '</td>';
+              tbody.appendChild(tr);
+            });
+          } else {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--deep-pink);">No financial data yet.</td></tr>';
+          }
+ 
+          // Profit trend chart
+          if (financeChartInstance) financeChartInstance.destroy();
+          if (data.monthly && data.monthly.length) {
+            var sortedMonths = data.monthly.slice().reverse();
+            financeChartInstance = new Chart(document.getElementById('profitChart'), {
+              type: 'bar',
+              data: {
+                labels: sortedMonths.map(function(m){ return m.month; }),
+                datasets: [
+                  { label: 'Revenue', data: sortedMonths.map(function(m){ return m.revenue; }), backgroundColor: 'rgba(104,156,118,0.7)', borderRadius: 6 },
+                  { label: 'Cost', data: sortedMonths.map(function(m){ return m.cost; }), backgroundColor: 'rgba(240,163,182,0.7)', borderRadius: 6 },
+                  { label: 'Profit', data: sortedMonths.map(function(m){ return m.profit; }), backgroundColor: 'rgba(249,199,79,0.7)', borderRadius: 6 }
+                ]
+              },
+              options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { callback: function(v){ return '₱' + v.toLocaleString(); } } } } }
+            });
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert('Error loading financial summary: ' + err.message);
+        })
+        .getFinancialSummary();
+    }
+ // ── F10: Bulk Status Update ──
+    function toggleSelectAll(el) {
+      var cbs = document.querySelectorAll('.order-bulk-cb');
+      cbs.forEach(function(cb) { cb.checked = el.checked; });
+      updateBulkCount();
+    }
+    
+    function updateBulkCount() {
+      var cbs = document.querySelectorAll('.order-bulk-cb:checked');
+      var count = cbs.length;
+      var bar = document.getElementById('bulk-bar');
+      var countEl = document.getElementById('bulk-count');
+      if (count > 0) {
+        bar.classList.add('show');
+        countEl.textContent = count + ' selected';
+      } else {
+        bar.classList.remove('show');
+      }
+    }
+    
+    function clearBulkSelection() {
+      document.querySelectorAll('.order-bulk-cb').forEach(function(cb) { cb.checked = false; });
+      var selectAll = document.getElementById('selectAllOrders');
+      if (selectAll) selectAll.checked = false;
+      document.getElementById('bulk-bar').classList.remove('show');
+    }
+    
+    function applyBulkStatus() {
+      var newStatus = document.getElementById('bulk-status').value;
+      if (!newStatus) { alert('Please select a status.'); return; }
+      
+      var cbs = document.querySelectorAll('.order-bulk-cb:checked');
+      var ids = [];
+      cbs.forEach(function(cb) { ids.push(cb.value); });
+      
+      if (!ids.length) { alert('No orders selected.'); return; }
+      if (!confirm('Update ' + ids.length + ' order(s) to "' + newStatus + '"?')) return;
+      
+      var bar = document.getElementById('bulk-bar');
+      var applyBtn = bar.querySelector('.bulk-apply');
+      applyBtn.textContent = '⏳ Updating...';
+      applyBtn.disabled = true;
+      
+      google.script.run
+        .withSuccessHandler(function(msg) {
+          alert(msg);
+          applyBtn.textContent = 'Apply';
+          applyBtn.disabled = false;
+          clearBulkSelection();
+          fetchDashboardData(null);
+        })
+        .withFailureHandler(function(err) {
+          alert('Error: ' + err.message);
+          applyBtn.textContent = 'Apply';
+          applyBtn.disabled = false;
+        })
+        .bulkUpdateStatus(ids, newStatus);
+    }
+ 
+    // ── F11: Export Orders to PDF ──
+    function exportOrdersPDF() {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF('landscape', 'mm', 'a4');
+      
+      // Header
+      doc.setFontSize(20);
+      doc.setTextColor(104, 156, 118);
+      doc.text('SatinFuzz Flora', 14, 18);
+      doc.setFontSize(10);
+      doc.setTextColor(92, 74, 77);
+      doc.text('Order Report — Generated ' + new Date().toLocaleDateString(), 14, 25);
+      
+      // Stats
+      var stats = {
+        total: globalOrders.length,
+        active: globalOrders.filter(function(o) { return o.status !== 'Cancelled' && o.status !== 'Delivered'; }).length,
+        delivered: globalOrders.filter(function(o) { return o.status === 'Delivered'; }).length,
+        revenue: globalOrders.filter(function(o) { return o.status === 'Delivered'; }).reduce(function(s, o) { return s + o.totalPrice; }, 0)
+      };
+      
+      doc.setFontSize(9);
+      doc.text('Total Orders: ' + stats.total + '  |  Active: ' + stats.active + '  |  Delivered: ' + stats.delivered + '  |  Revenue: P' + stats.revenue.toLocaleString(), 14, 31);
+      
+      // Filter applied
+      var statusFilter = document.getElementById('filter-status').value;
+      var searchStr = document.getElementById('search-orders').value.trim();
+      var filterText = '';
+      if (statusFilter !== 'All') filterText += 'Status: ' + statusFilter;
+      if (searchStr) filterText += (filterText ? ' | ' : '') + 'Search: ' + searchStr;
+      if (filterText) {
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text('Filter: ' + filterText, 14, 36);
+      }
+      
+      // Build table data
+      var rows = [];
+      globalOrders.forEach(function(o) {
+        if (statusFilter !== 'All' && o.status !== statusFilter) return;
+        if (searchStr && !o.id.toLowerCase().includes(searchStr.toLowerCase()) && !o.customerName.toLowerCase().includes(searchStr.toLowerCase())) return;
+        rows.push([o.id, o.date, o.customerName, o.contact, o.status, 'P' + o.totalPrice.toLocaleString()]);
+      });
+      
+      doc.autoTable({
+        startY: filterText ? 40 : 35,
+        head: [['Order #', 'Date', 'Customer', 'Contact', 'Status', 'Total']],
+        body: rows,
+        styles: { fontSize: 8, cellPadding: 3, font: 'helvetica' },
+        headStyles: { fillColor: [104, 156, 118], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [253, 245, 247] },
+        columnStyles: {
+          0: { cellWidth: 25 },
+          1: { cellWidth: 28 },
+          2: { cellWidth: 45 },
+          3: { cellWidth: 35 },
+          4: { cellWidth: 35 },
+          5: { cellWidth: 25, halign: 'right' }
+        }
+      });
+      
+      // Footer
+      var pageCount = doc.internal.getNumberOfPages();
+      for (var i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(7);
+        doc.setTextColor(180);
+        doc.text('SatinFuzz Flora — Page ' + i + ' of ' + pageCount, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 8, { align: 'center' });
+      }
+      
+      doc.save('SatinFuzz-Flora-Orders-' + new Date().toISOString().split('T')[0] + '.pdf');
+    }
+  </script>
+</body>
+</html>
